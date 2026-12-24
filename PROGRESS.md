@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | M1 | Foundation | Done |
 | M2 | Authentication and roles | In progress (manual Google sign-in check pending) |
-| M3 | API security and seller products | Not started |
+| M3 | API security and seller products | Done |
 | M4 | Search and cart | Not started |
 | M5 | Checkout and SSLCommerz | Not started |
 | M6 | Order history and fulfilment | Not started |
@@ -32,6 +32,27 @@
 - UI: root layout shows a sticky navbar (`apps/web/components/layout/navbar.tsx`) built with
   shadcn Button and DropdownMenu. Signed out it links to `/login` and `/register`; signed in it
   shows initials, name, a menu with email + role label, and Sign out.
+- Models: `Product`, `Cart`, `Order`, `Payment` live in `apps/api/src/models` per PLAN.md, with
+  the planned indexes. User references (`sellerId`, `userId`) are `ObjectId` refs to `User`;
+  Better Auth stores `user._id` as an ObjectId and the JWT `sub` is its string form.
+- Models: the `User` read model reads Better Auth's `user` collection (default ObjectId `_id`,
+  `role` defaults to `user`). `Payment.gatewayResponse` is `select: false` so it is only loaded
+  when explicitly requested (admin only).
+- M3: Express verifies Bearer JWTs with `jose` against `${WEB_URL}/api/auth/jwks` (issuer and
+  audience are `WEB_URL`), then loads the user by `sub` from MongoDB on every request. Role and
+  ban status come from the database, not the token; expired bans are treated as not banned.
+- M3: Errors use `{ error: { code, message } }` with `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
+  `VALIDATION_ERROR` and `INTERNAL_ERROR`.
+- M3: Seller product endpoints are `GET/POST /api/seller/products` and
+  `PATCH/DELETE /api/seller/products/:id`. `sellerId` always comes from `req.user.id`, delete is
+  a soft delete (`isDeleted`), and an ownership mismatch returns 404. Responses expose `id` and
+  `sellerId` as strings.
+- M3: `productUpdateSchema` is built from the base product fields without the create-only
+  `images` default, so a PATCH that omits images does not wipe them.
+- M3: `apps/web/lib/api.ts` fetches a JWT via `authClient.token()` per request (kept in memory),
+  retries once on 401, and surfaces API errors. Seller pages guard on session role `seller`; the
+  navbar shows a "My products" link for sellers.
+- M3: the edit page wraps `await params` in Suspense to satisfy Next 16 Cache Components.
 - M2: registration has a role dropdown (shadcn `Select`): Customer (`user`) or Seller (`seller`).
   This supersedes "an admin changes their role" as the only way to become a seller.
 - M2: the client sends `signupRole` (never `role`, which Better Auth rejects because the admin
@@ -82,11 +103,25 @@ Behaviour in Better Auth 1.7.32 (checked against the installed source):
   `additionalData.signupRole` returns a valid accounts.google.com URL.
 - Navbar (browser check): signed out shows Sign in / Create account; signed in as a seller
   shows initials + name, menu with Seller label/email, and Sign out returns to signed-out state.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` pass (shared 8 tests, api 6 tests, web 10 tests);
+- Models: `apps/api/test/models.test.ts` (13 tests) covers validation defaults, invalid values,
+  planned indexes, ObjectId user refs, and `gatewayResponse` hidden by default.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` pass (shared 8 tests, api 19 tests, web 10 tests);
   `next build` passes.
 - Manual: complete a Google sign-in in a browser to tick the remaining M2 boxes.
+
+## M3 verification
+
+- `apps/api/test/seller-products.test.ts` (11 tests): 401 for missing, malformed, expired,
+  wrong-key, wrong-issuer and unknown-user tokens; 403 for wrong role and banned sellers; role
+  change applies on the next request; expired ban is allowed; create/list/update/soft-delete;
+  Seller A gets 404 on Seller B's product; invalid input rejected; partial PATCH keeps images.
+- Browser: seller sign-in -> My products -> create (BDT 12.50 stored as 1250 paisa) -> edit
+  (BDT 15.00, stock 4) -> delete (soft-deleted in MongoDB). Buyer visiting `/seller/products`
+  is redirected to `/` and has no "My products" link.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` pass (shared 9 tests, api 30 tests, web 10 tests);
+  `next build` passes.
 
 ## Left
 
 - Manual Google sign-in check for M2.
-- M3 onward.
+- M4 onward.

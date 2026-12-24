@@ -52,15 +52,28 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-md text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <StoreIcon className="size-4" />
-          </span>
-          <span>Ecom</span>
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-md text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <StoreIcon className="size-4" />
+            </span>
+            <span>Ecom</span>
+          </Link>
+          {role === "seller" ? (
+            <Link
+              href="/seller/products"
+              className={cn(
+                buttonVariants({ variant: "ghost" }),
+                "h-8 px-3",
+              )}
+            >
+              My products
+            </Link>
+          ) : null}
+        </div>
 
         <nav className="flex items-center gap-1.5" aria-label="Account">
           {isPending ? (

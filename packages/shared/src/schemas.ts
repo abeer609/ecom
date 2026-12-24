@@ -13,18 +13,23 @@ export const shippingAddressSchema = z.object({
 
 export type ShippingAddress = z.infer<typeof shippingAddressSchema>;
 
-export const productCreateSchema = z.object({
+const productFields = {
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(5000),
   category: z.string().min(1).max(100),
-  images: z.array(z.string().url()).max(10).default([]),
+  images: z.array(z.string().url()).max(10),
   price: z.number().int().positive(),
   stock: z.number().int().nonnegative(),
+};
+
+export const productCreateSchema = z.object({
+  ...productFields,
+  images: productFields.images.default([]),
 });
 
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 
-export const productUpdateSchema = productCreateSchema.partial();
+export const productUpdateSchema = z.object(productFields).partial();
 
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 

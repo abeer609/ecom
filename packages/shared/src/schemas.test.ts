@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { roleSchema } from "./roles";
 import { orderStatusSchema, paymentStatusSchema } from "./statuses";
-import { productCreateSchema, shippingAddressSchema } from "./schemas";
+import {
+  productCreateSchema,
+  productUpdateSchema,
+  shippingAddressSchema,
+} from "./schemas";
 
 describe("shared schemas", () => {
   it("accepts the three roles and rejects unknown ones", () => {
@@ -29,6 +33,18 @@ describe("shared schemas", () => {
     expect(productCreateSchema.safeParse({ ...base, price: 100 }).success).toBe(true);
     expect(productCreateSchema.safeParse({ ...base, price: 10.5 }).success).toBe(false);
     expect(productCreateSchema.safeParse({ ...base, price: 0 }).success).toBe(false);
+  });
+
+  it("does not default images on a partial product update", () => {
+    expect(productCreateSchema.parse({ title: "x", description: "y", category: "c", price: 1, stock: 0 })).toEqual({
+      title: "x",
+      description: "y",
+      category: "c",
+      images: [],
+      price: 1,
+      stock: 0,
+    });
+    expect(productUpdateSchema.parse({ title: "x" })).toEqual({ title: "x" });
   });
 
   it("requires every shipping address field", () => {
