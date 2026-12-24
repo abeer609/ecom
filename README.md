@@ -16,11 +16,11 @@ A multi-seller shop built as a pnpm monorepo:
 
 ### Test login details
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Customer | `demo-buyer@example.com` | `DemoPass123!` |
-| Seller | `seed-seller-2@example.com` | `Password123!` |
-| Admin | `demo-admin@example.com` | `DemoPass123!` |
+| Role     | Email                       | Password       |
+| -------- | --------------------------- | -------------- |
+| Customer | `demo-buyer@example.com`    | `DemoPass123!` |
+| Seller   | `seed-seller-2@example.com` | `Password123!` |
+| Admin    | `demo-admin@example.com`    | `DemoPass123!` |
 
 ### Project topic and roles
 
@@ -32,8 +32,8 @@ orders; admins manage users, review payments, and view platform stats.
 
 This project is a pnpm monorepo. Once pushed to GitHub, the client and server links are:
 
-- **Client:** `https://github.com/<owner>/<repo>/tree/main/apps/web`
-- **Server:** `https://github.com/<owner>/<repo>/tree/main/apps/api`
+- **Client:** `https://github.com/abeer609/ecom/tree/main/apps/web`
+- **Server:** `https://github.com/abeer609/ecom/tree/main/apps/api`
 
 ## Prerequisites
 
@@ -60,28 +60,28 @@ cp apps/api/.env.example apps/api/.env
 
 ### Web (`apps/web/.env`)
 
-| Variable | Notes |
-| --- | --- |
-| `BETTER_AUTH_URL` | Public web URL. Local: `http://localhost:3000`; production: the Vercel URL. |
-| `BETTER_AUTH_SECRET` | At least 32 random characters (`openssl rand -base64 32`). |
-| `MONGODB_URI` | Same MongoDB cluster/connection string as the API. |
-| `MONGODB_DB` | Same database name as the API. |
-| `NEXT_PUBLIC_API_URL` | Browser-facing API base. Local: `http://localhost:4000`; production: public API URL. |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth credentials. |
+| Variable                                    | Notes                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_URL`                           | Public web URL. Local: `http://localhost:3000`; production: the Vercel URL.          |
+| `BETTER_AUTH_SECRET`                        | At least 32 random characters (`openssl rand -base64 32`).                           |
+| `MONGODB_URI`                               | Same MongoDB cluster/connection string as the API.                                   |
+| `MONGODB_DB`                                | Same database name as the API.                                                       |
+| `NEXT_PUBLIC_API_URL`                       | Browser-facing API base. Local: `http://localhost:4000`; production: public API URL. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth credentials.                                                   |
 
 Google redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`.
 
 ### API (`apps/api/.env`)
 
-| Variable | Notes |
-| --- | --- |
-| `MONGODB_URI` | Must point at a replica set (Atlas or local replica set). |
-| `MONGODB_DB` | Same database as the web app. |
-| `WEB_URL` | Public web URL. Used for CORS, JWKS issuer/audience, and callback redirects. |
-| `API_PUBLIC_URL` | Public API URL. Used to build SSLCommerz `success_url`, `fail_url`, `cancel_url`, and `ipn_url`. Locally `http://localhost:4000`; for real IPN testing set this to your tunnel URL. |
-| `SSLCZ_STORE_ID` / `SSLCZ_STORE_PASSWORD` | SSLCommerz store credentials. |
-| `SSLCZ_IS_LIVE` | `false` for sandbox, `true` for live payments. |
-| `PORT` | Default `4000`. |
+| Variable                                  | Notes                                                                                                                                                                               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`                             | Must point at a replica set (Atlas or local replica set).                                                                                                                           |
+| `MONGODB_DB`                              | Same database as the web app.                                                                                                                                                       |
+| `WEB_URL`                                 | Public web URL. Used for CORS, JWKS issuer/audience, and callback redirects.                                                                                                        |
+| `API_PUBLIC_URL`                          | Public API URL. Used to build SSLCommerz `success_url`, `fail_url`, `cancel_url`, and `ipn_url`. Locally `http://localhost:4000`; for real IPN testing set this to your tunnel URL. |
+| `SSLCZ_STORE_ID` / `SSLCZ_STORE_PASSWORD` | SSLCommerz store credentials.                                                                                                                                                       |
+| `SSLCZ_IS_LIVE`                           | `false` for sandbox, `true` for live payments.                                                                                                                                      |
+| `PORT`                                    | Default `4000`.                                                                                                                                                                     |
 
 Optional: `SEED_PASSWORD` overrides the default seed seller password (`Password123!`).
 
@@ -154,18 +154,18 @@ from `apps/api/.env`.
 
 ## API overview
 
-| Access | Endpoint | Purpose |
-| --- | --- | --- |
-| Public | `GET /api/health` | DB health |
-| Public | `GET /api/products`, `GET /api/products/:id` | Search/detail; deleted products and banned sellers hidden |
-| Logged in | `GET /api/cart`, `PUT`/`DELETE /api/cart/items/:productId` | Live-price cart |
-| Logged in | `POST /api/checkout` | Validate cart, create payment + per-seller orders, return gateway URL |
-| SSLCommerz | `POST /api/payments/sslcommerz/success`, `/fail`, `/cancel`, `/ipn` | Public form-encoded callbacks; browser ones redirect 303 to `/payment/result` |
-| Logged in (own) | `GET /api/orders`, `GET /api/orders/:id` | Buyer order history/detail |
-| Logged in (own) | `GET /api/payments/:tranId` | Payment result (no raw gateway response) |
-| Seller | `GET`/`POST /api/seller/products`, `PATCH`/`DELETE /api/seller/products/:id` | Manage own products (soft delete) |
-| Seller | `GET /api/seller/orders`, `PATCH /api/seller/orders/:id/status` | Paid orders; `paid -> approved -> completed` only |
-| Admin | `GET /api/admin/orders`, `GET /api/admin/payments`, `PATCH /api/admin/payments/:id/review`, `GET /api/admin/stats` | Paginated lists, review clearing, stats |
+| Access          | Endpoint                                                                                                           | Purpose                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Public          | `GET /api/health`                                                                                                  | DB health                                                                     |
+| Public          | `GET /api/products`, `GET /api/products/:id`                                                                       | Search/detail; deleted products and banned sellers hidden                     |
+| Logged in       | `GET /api/cart`, `PUT`/`DELETE /api/cart/items/:productId`                                                         | Live-price cart                                                               |
+| Logged in       | `POST /api/checkout`                                                                                               | Validate cart, create payment + per-seller orders, return gateway URL         |
+| SSLCommerz      | `POST /api/payments/sslcommerz/success`, `/fail`, `/cancel`, `/ipn`                                                | Public form-encoded callbacks; browser ones redirect 303 to `/payment/result` |
+| Logged in (own) | `GET /api/orders`, `GET /api/orders/:id`                                                                           | Buyer order history/detail                                                    |
+| Logged in (own) | `GET /api/payments/:tranId`                                                                                        | Payment result (no raw gateway response)                                      |
+| Seller          | `GET`/`POST /api/seller/products`, `PATCH`/`DELETE /api/seller/products/:id`                                       | Manage own products (soft delete)                                             |
+| Seller          | `GET /api/seller/orders`, `PATCH /api/seller/orders/:id/status`                                                    | Paid orders; `paid -> approved -> completed` only                             |
+| Admin           | `GET /api/admin/orders`, `GET /api/admin/payments`, `PATCH /api/admin/payments/:id/review`, `GET /api/admin/stats` | Paginated lists, review clearing, stats                                       |
 
 Errors always use `{ "error": { "code", "message" } }`. All money is integer paisa and is
 converted to BDT only at the SSLCommerz gateway and in the UI.
