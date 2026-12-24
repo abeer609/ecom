@@ -32,8 +32,8 @@ orders; admins manage users, review payments, and view platform stats.
 
 This project is a pnpm monorepo. Once pushed to GitHub, the client and server links are:
 
-- **Client:** `https://github.com/abeer609/ecom/tree/main/apps/web`
-- **Server:** `https://github.com/abeer609/ecom/tree/main/apps/api`
+- **Client:** https://github.com/abeer609/ecom/tree/main/apps/web
+- **Server:** https://github.com/abeer609/ecom/tree/main/apps/api
 
 ## Prerequisites
 
