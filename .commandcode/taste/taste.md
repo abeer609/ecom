@@ -1,0 +1,1 @@
+- Prefers shadcn/ui as the UI component library for frontend work. Confidence: 0.75

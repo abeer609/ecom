@@ -238,7 +238,7 @@ Run the milestones in order, one branch each. Merge only when every box is ticke
 | # | Milestone | You can demo | Status |
 | --- | --- | --- | --- |
 | M1 | Foundation | Both apps start and reach the database | Done |
-| M2 | Authentication and roles | Email and Google login | Not started |
+| M2 | Authentication and roles | Email and Google login | In progress |
 | M3 | API security and seller products | A seller manages products | Not started |
 | M4 | Search and cart | A buyer finds items and fills a cart | Not started |
 | M5 | Checkout and SSLCommerz | A sandbox payment succeeds | Not started |
@@ -261,8 +261,8 @@ Goal: Better Auth works with email, Google, `admin` and `jwt`.
 
 - [ ] A new user registers both ways and has role `user`
 - [ ] Google sign-in with an already registered email creates no second user; the behaviour is written down
-- [ ] The CLI creates the first admin
-- [ ] The JWT contains only the intended claims and expires in 15 minutes
+- [x] The CLI creates the first admin
+- [x] The JWT contains only the intended claims and expires in 15 minutes
 
 ### M3: API security and seller products
 
