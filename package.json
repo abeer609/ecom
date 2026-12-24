@@ -4,10 +4,15 @@
   "private": true,
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build",
+    "dev": "pnpm --filter @ecom/shared build && pnpm -r --parallel dev",
+    "build": "pnpm --filter @ecom/shared build && pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm --filter @ecom/shared build && pnpm -r test",
+    "test:e2e": "pnpm --filter @ecom/shared build && playwright test",
+    "seed": "pnpm --filter @ecom/shared build && pnpm --filter @ecom/api seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ac, roles } from "./access";
-import { ROLES } from "./roles";
+import { ac, roles } from "./access.js";
+import { ROLES } from "./roles.js";
 
 describe("access control", () => {
   it("defines every app role as a real role", () => {

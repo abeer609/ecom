@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { User } from "../models/User";
-import { AppError } from "./errors";
+import { isBanned } from "../lib/ban.js";
+import { User } from "../models/User.js";
+import { AppError } from "./errors.js";
 
 export interface AuthUser {
   id: string;
@@ -12,17 +13,6 @@ export interface AuthUser {
 
 function normalizeBaseUrl(url: string) {
   return url.replace(/\/+$/, "");
-}
-
-export function isBanned(
-  user: { banned?: boolean | null; banExpires?: Date | null },
-  now: Date = new Date(),
-) {
-  if (!user.banned) return false;
-  if (user.banExpires && user.banExpires.getTime() <= now.getTime()) {
-    return false;
-  }
-  return true;
 }
 
 export function createRequireAuth(webUrl: string) {

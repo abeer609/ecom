@@ -1,0 +1,9 @@
+.env
+.env.*
+apps/*/.env
+apps/*/.env.*
+.vercel
+.agents
+.commandcode
+test-results
+playwright-report

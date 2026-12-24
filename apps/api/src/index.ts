@@ -1,21 +1,39 @@
 import "dotenv/config";
-import { createApp } from "./app";
-import { loadEnv } from "./config/env";
-import { connectDb, isDbConnected } from "./db";
+import express from "express";
+import { createApp } from "./create-app.js";
+import { loadEnv } from "./config/env.js";
+import { connectDb, isDbConnected } from "./db.js";
+import { createSslCommerzClient } from "./services/sslcommerz.js";
 
-async function main() {
-  const env = loadEnv();
+const env = loadEnv();
 
-  await connectDb(env.MONGODB_URI, env.MONGODB_DB);
+let dbConnectPromise: Promise<void> | null = null;
 
-  const app = createApp({ isDbConnected, webUrl: env.WEB_URL });
-
-  app.listen(env.PORT, () => {
-    console.log(`API listening on http://localhost:${env.PORT}`);
-  });
+function ensureDbConnected(): Promise<void> {
+  if (isDbConnected()) {
+    return Promise.resolve();
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = connectDb(env.MONGODB_URI, env.MONGODB_DB).finally(() => {
+      dbConnectPromise = null;
+    });
+  }
+  return dbConnectPromise;
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
+const sslcommerz = createSslCommerzClient({
+  storeId: env.SSLCZ_STORE_ID,
+  storePassword: env.SSLCZ_STORE_PASSWORD,
+  isLive: env.SSLCZ_IS_LIVE,
 });
+
+const app = createApp({
+  app: express(),
+  isDbConnected,
+  ensureDbConnected,
+  webUrl: env.WEB_URL,
+  apiPublicUrl: env.API_PUBLIC_URL,
+  sslcommerz,
+});
+
+export default app;

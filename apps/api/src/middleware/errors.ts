@@ -73,6 +73,18 @@ export function errorHandler(
     typeof err === "object" &&
     err !== null &&
     "type" in err &&
+    err.type === "entity.too.large"
+  ) {
+    res.status(413).json({
+      error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large" },
+    });
+    return;
+  }
+
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
     err.type === "entity.parse.failed"
   ) {
     res.status(400).json({
@@ -81,7 +93,8 @@ export function errorHandler(
     return;
   }
 
-  console.error(err);
+  const label = err instanceof Error ? `${err.name}: ${err.message}` : "Unknown error";
+  console.error(label);
   res.status(500).json({
     error: { code: "INTERNAL_ERROR", message: "Internal server error" },
   });

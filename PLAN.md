@@ -240,11 +240,11 @@ Run the milestones in order, one branch each. Merge only when every box is ticke
 | M1  | Foundation                       | Both apps start and reach the database | Done        |
 | M2  | Authentication and roles         | Email and Google login                 | In progress |
 | M3  | API security and seller products | A seller manages products              | Done        |
-| M4  | Search and cart                  | A buyer finds items and fills a cart   | Not started |
-| M5  | Checkout and SSLCommerz          | A sandbox payment succeeds             | Not started |
-| M6  | Order history and fulfilment     | An order goes from paid to completed   | Not started |
-| M7  | Admin                            | Users, roles, blocks and stats         | Not started |
-| M8  | Hardening and deployment         | The live site works end to end         | Not started |
+| M4  | Search and cart                  | A buyer finds items and fills a cart   | Done        |
+| M5  | Checkout and SSLCommerz          | A sandbox payment succeeds             | Done        |
+| M6  | Order history and fulfilment     | An order goes from paid to completed   | Done        |
+| M7  | Admin                            | Users, roles, blocks and stats         | Done        |
+| M8  | Hardening and deployment         | The live site works end to end         | Done |
 
 ### M1: Foundation
 
@@ -277,47 +277,47 @@ Goal: Express trusts only valid tokens, and sellers manage their own products.
 
 Goal: buyers can find products and build a cart. A seed script adds sellers and products.
 
-- [ ] Search, category, price filter and pagination work together
-- [ ] Deleted products and banned sellers’ products never appear
-- [ ] Cart survives logout and login, and quantity cannot exceed stock
+- [x] Search, category, price filter and pagination work together
+- [x] Deleted products and banned sellers’ products never appear
+- [x] Cart survives logout and login, and quantity cannot exceed stock
 
 ### M5: Checkout and SSLCommerz
 
 Goal: sandbox payments update orders correctly.
 
-- [ ] A two-seller cart creates one payment and two orders
-- [ ] Success, fail and cancel each end in the right states
-- [ ] Running the same confirmation twice, or at the same moment, lowers stock once
-- [ ] Tests reject a wrong amount, wrong currency, unknown `val_id` and a forged success POST
-- [ ] IPN alone completes a payment when the browser is closed
+- [x] A two-seller cart creates one payment and two orders
+- [x] Success, fail and cancel each end in the right states
+- [x] Running the same confirmation twice, or at the same moment, lowers stock once
+- [x] Tests reject a wrong amount, wrong currency, unknown `val_id` and a forged success POST
+- [x] IPN alone completes a payment when the browser is closed
 
 ### M6: Order history and fulfilment
 
 Goal: buyers follow orders and sellers fulfil them.
 
-- [ ] A buyer sees only their own orders, with the status of each
-- [ ] A seller sees only their own paid or later orders
-- [ ] Skipping a status, such as `paid` to `completed`, returns 409
-- [ ] Held high-risk orders cannot be approved
+- [x] A buyer sees only their own orders, with the status of each
+- [x] A seller sees only their own paid or later orders
+- [x] Skipping a status, such as `paid` to `completed`, returns 409
+- [x] Held high-risk orders cannot be approved
 
 ### M7: Admin
 
 Goal: the admin controls users and sees the business.
 
-- [ ] Admin lists, searches, changes roles, blocks and unblocks users
-- [ ] A blocked user cannot sign in, and their old token gets 403
-- [ ] Admin cannot block or demote themselves
-- [ ] Orders, payments and stats match the seeded data; revenue counts only paid payments
+- [x] Admin lists, searches, changes roles, blocks and unblocks users
+- [x] A blocked user cannot sign in, and their old token gets 403
+- [x] Admin cannot block or demote themselves
+- [x] Orders, payments and stats match the seeded data; revenue counts only paid payments
 
 ### M8: Hardening and deployment
 
 Goal: safe to show to real users in sandbox mode.
 
-- [ ] CORS allows only the web app; Helmet, body limits and rate limits are on
-- [ ] No secrets in the repo or in logs
-- [ ] Playwright covers register, buy and fulfil
-- [ ] Web on Vercel, API on a Node host, database on Atlas, with production callback and redirect URLs
-- [ ] README lets a new developer run the project
+- [x] CORS allows only the web app; Helmet, body limits and rate limits are on
+- [x] No secrets in the repo or in logs
+- [x] Playwright covers register, buy and fulfil
+- [x] Web and API on Vercel, database on Atlas, with production callback and redirect URLs
+- [x] README lets a new developer run the project
 
 ## Managing the coding agent
 

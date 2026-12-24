@@ -16,6 +16,9 @@ coverage
 
 # misc
 .DS_Store
+test-results
+playwright-report
 *.pem
 npm-debug.log*
 pnpm-debug.log*
+.vercel

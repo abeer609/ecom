@@ -5,28 +5,14 @@ import {
   type ProductUpdateInput,
 } from "@ecom/shared";
 import { Router, type Request } from "express";
-import mongoose, { type Types } from "mongoose";
-import { AppError } from "../../middleware/errors";
-import { validateBody } from "../../middleware/validate";
-import { Product, type ProductDoc } from "../../models/Product";
-
-type ProductWithId = ProductDoc & { _id: Types.ObjectId };
-
-function serializeProduct(product: ProductWithId) {
-  return {
-    id: product._id.toString(),
-    sellerId: product.sellerId.toString(),
-    title: product.title,
-    description: product.description,
-    category: product.category,
-    images: product.images,
-    price: product.price,
-    stock: product.stock,
-    isDeleted: product.isDeleted,
-    createdAt: product.createdAt,
-    updatedAt: product.updatedAt,
-  };
-}
+import mongoose from "mongoose";
+import { AppError } from "../../middleware/errors.js";
+import { validateBody } from "../../middleware/validate.js";
+import { Product } from "../../models/Product.js";
+import {
+  serializeProduct,
+  type ProductWithId,
+} from "./product.serializer.js";
 
 function getSellerId(req: Request): string {
   if (!req.user) {

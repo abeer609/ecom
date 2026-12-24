@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDownIcon, LogOutIcon, StoreIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronDownIcon,
+  LogOutIcon,
+  ShoppingCartIcon,
+  StoreIcon,
+} from "lucide-react";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -14,7 +20,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { CART_UPDATED_EVENT } from "@/lib/cart-events";
+import type { CartResponse } from "@/lib/products";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "Customer",
@@ -40,8 +49,43 @@ export function Navbar() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const userId = user?.id;
   const role = user?.role;
   const roleLabel = role ? (ROLE_LABELS[role] ?? role) : null;
+  const [cartCount, setCartCount] = useState(0);
+  const cartEventVersion = useRef(0);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const version = cartEventVersion.current;
+
+    apiFetch<CartResponse>("/api/cart")
+      .then((cart) => {
+        if (!cancelled && cartEventVersion.current === version) {
+          setCartCount(cart.itemCount);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    function handleCartUpdated(event: Event) {
+      const itemCount = (event as CustomEvent<number>).detail;
+      if (typeof itemCount === "number") {
+        cartEventVersion.current += 1;
+        setCartCount(itemCount);
+      }
+    }
+
+    window.addEventListener(CART_UPDATED_EVENT, handleCartUpdated);
+    return () =>
+      window.removeEventListener(CART_UPDATED_EVENT, handleCartUpdated);
+  }, []);
 
   async function handleSignOut() {
     await authClient.signOut();
@@ -62,16 +106,41 @@ export function Navbar() {
             </span>
             <span>Ecom</span>
           </Link>
-          {role === "seller" ? (
+          <Link
+            href="/products"
+            className={cn(buttonVariants({ variant: "ghost" }), "h-8 px-3")}
+          >
+            Products
+          </Link>
+          {role === "admin" ? (
             <Link
-              href="/seller/products"
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "h-8 px-3",
-              )}
+              href="/admin"
+              className={cn(buttonVariants({ variant: "ghost" }), "h-8 px-3")}
             >
-              My products
+              Admin
             </Link>
+          ) : null}
+          {role === "seller" ? (
+            <>
+              <Link
+                href="/seller/products"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "h-8 px-3",
+                )}
+              >
+                My products
+              </Link>
+              <Link
+                href="/seller/orders"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "h-8 px-3",
+                )}
+              >
+                Seller orders
+              </Link>
+            </>
           ) : null}
         </div>
 
@@ -82,7 +151,34 @@ export function Navbar() {
               aria-hidden="true"
             />
           ) : user ? (
-            <DropdownMenu>
+            <>
+              <Link
+                href="/orders"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "h-8 px-3",
+                )}
+              >
+                Orders
+              </Link>
+              <Link
+                href="/cart"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "h-8 px-3",
+                )}
+              >
+                <span className="relative inline-flex">
+                  <ShoppingCartIcon className="size-4" />
+                  {cartCount > 0 ? (
+                    <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.65rem] font-semibold leading-none text-primary-foreground">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="hidden sm:inline">Cart</span>
+              </Link>
+              <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Open account menu"
                 className={cn(
@@ -120,7 +216,8 @@ export function Navbar() {
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </>
           ) : (
             <>
               <Link

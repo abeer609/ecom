@@ -5,9 +5,10 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../src/app";
+import { createApp } from "../src/create-app";
 import { Product } from "../src/models/Product";
 import { User, type UserDoc } from "../src/models/User";
+import { stubSslCommerzClient } from "./sslcommerz-stub";
 
 const TEST_DB = "ecommerce_test_m3";
 
@@ -111,7 +112,12 @@ beforeAll(async () => {
   webUrl = `http://127.0.0.1:${port}`;
 
   await mongoose.connect(uri, { dbName: TEST_DB });
-  app = createApp({ isDbConnected: () => true, webUrl });
+  app = createApp({
+    isDbConnected: () => true,
+    webUrl,
+    apiPublicUrl: "http://api.test",
+    sslcommerz: stubSslCommerzClient,
+  });
 });
 
 afterAll(async () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ORDER_STATUSES, PAYMENT_STATUSES } from "./statuses.js";
 
 export const paisaSchema = z.number().int().nonnegative();
 
@@ -33,6 +34,43 @@ export const productUpdateSchema = z.object(productFields).partial();
 
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+export const productSearchSchema = z
+  .object({
+    q: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+    category: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+    min: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().nonnegative().optional(),
+    ),
+    max: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().nonnegative().optional(),
+    ),
+    sort: z.preprocess(
+      emptyToUndefined,
+      z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+    ),
+    page: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().positive().default(1),
+    ),
+  })
+  .refine(
+    (value) =>
+      value.min === undefined ||
+      value.max === undefined ||
+      value.min <= value.max,
+    { message: "min must be less than or equal to max", path: ["min"] },
+  );
+
+export type ProductSearchInput = z.infer<typeof productSearchSchema>;
+
 export const cartItemSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().positive(),
@@ -40,8 +78,39 @@ export const cartItemSchema = z.object({
 
 export type CartItemInput = z.infer<typeof cartItemSchema>;
 
+export const cartItemQuantitySchema = cartItemSchema.pick({ quantity: true });
+
+export type CartItemQuantityInput = z.infer<typeof cartItemQuantitySchema>;
+
 export const checkoutSchema = z.object({
   shippingAddress: shippingAddressSchema,
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+export const sellerOrderStatusUpdateSchema = z.object({
+  status: z.enum(["approved", "completed"]),
+});
+
+export type SellerOrderStatusUpdateInput = z.infer<
+  typeof sellerOrderStatusUpdateSchema
+>;
+
+const adminPageSchema = z.object({
+  page: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().default(1),
+  ),
+});
+
+export const adminOrdersQuerySchema = adminPageSchema.extend({
+  status: z.preprocess(emptyToUndefined, z.enum(ORDER_STATUSES).optional()),
+});
+
+export type AdminOrdersQueryInput = z.infer<typeof adminOrdersQuerySchema>;
+
+export const adminPaymentsQuerySchema = adminPageSchema.extend({
+  status: z.preprocess(emptyToUndefined, z.enum(PAYMENT_STATUSES).optional()),
+});
+
+export type AdminPaymentsQueryInput = z.infer<typeof adminPaymentsQuerySchema>;
